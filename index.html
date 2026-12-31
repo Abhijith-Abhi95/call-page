@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Call</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-content:center;gap:18px;padding:24px;font:18px/1.5 system-ui,sans-serif;text-align:center;background:light-dark(#f5f6f8,#0d1219);color:light-dark(#18212f,#e4e9f0)}
+h1{margin:0;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+p{margin:0}
+a{display:block;width:min(320px,calc(100vw - 48px));padding:20px;border-radius:12px;font-weight:600;font-size:22px;text-decoration:none;color:#fff;background:#2d2f91}
+a+a{padding:14px;font-size:18px;background:#176b3a}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1 id="number"></h1>
+<a id="call" hidden>Call</a>
+<a id="wa" hidden>WhatsApp</a>
+<a id="open" hidden></a>
+<p id="none" hidden>No phone number in this link. Scan the QR code again.</p>
+<script>
+// The number is after the # in the link, e.g. …/#919812345678. A browser does not send that part to the server.
+function show() {
+  const n = location.hash.slice(1), ok = /^\d{7,15}$/.test(n), $ = id => document.getElementById(id);
+  $('call').hidden = $('wa').hidden = !ok; $('none').hidden = ok;
+  $('number').textContent = !ok ? '' : /^91\d{10}$/.test(n) ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : '+' + n;
+  if (!ok) return;
+  $('call').href = $('open').href = 'tel:+' + n; $('wa').href = 'https://wa.me/' + n;
+  setTimeout(() => $('open').click(), 400);              // opens the dialer at once where the phone allows it; the Call button does the same
+}
+addEventListener('load', show); addEventListener('hashchange', show);
+</script>
+</body>
+</html>
